@@ -11,12 +11,10 @@ export class UsersController {
   async login(@Body() loginDto: LoginDto) {
     const { user, token } = await this.usersService.Login(loginDto);
 
-    const { password, ...userWithoutPassword } = user;
-
     return {
       message: 'Login successful',
       token,
-      user: userWithoutPassword,
+      user,
     };
   }
 

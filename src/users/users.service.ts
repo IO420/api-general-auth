@@ -9,6 +9,7 @@ import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { CreateUserDto, LoginDto } from './dto/create-user.dto';
 import { JwtService } from '@nestjs/jwt';
+import { Organization } from '@/organizations/entities/organization.entity';
 
 @Injectable()
 export class UsersService {
@@ -30,7 +31,8 @@ export class UsersService {
   async findOneByName(userName: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { userName },
-      relations: { branches: true },
+      relations: { branches: true, organization: true },
+      select: { organization: { organizationsName: true } },
     });
   }
 
@@ -77,7 +79,10 @@ export class UsersService {
     const token = await this.jwtService.signAsync(payload);
 
     return {
-      user,
+      user: {
+        userName: user.userName,
+        organization: user.organization.organizationsName,
+      },
       token,
     };
   }
